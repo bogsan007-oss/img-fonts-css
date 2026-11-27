@@ -1,5 +1,15 @@
 // Отдельный файл с плейлистом треков
 window.myPlaylist = [
+	{ title: "Застольный тост", src: "https://file.garden/auTQsu6WBfKgTbW1/Zastolniy-tost.mp3" },
+	{ title: "Бабочка", src: "https://file.garden/auTQsu6WBfKgTbW1/Babochka.mp3" },
+	{ title: "С радуги лапкой", src: "https://file.garden/auTQsu6WBfKgTbW1/S-radugi-lapkoiu.mp3" },
+	{ title: "Хандра", src: "https://file.garden/auTQsu6WBfKgTbW1/Xandra.mp3" },
+	{ title: "Влюбился в осень", src: "https://file.garden/auTQsu6WBfKgTbW1/Vliubilsia-v-osen.mp3" },
+	{ title: "Жизнь это покер", src: "https://file.garden/auTQsu6WBfKgTbW1/Gisn-eto-poker.mp3" },
+	{ title: "Сегодня старость приходила", src: "https://file.garden/auTQsu6WBfKgTbW1/Segodnia-starost-prixodila.mp3" },
+	{ title: "Я ошибся", src: "https://file.garden/auTQsu6WBfKgTbW1/Ia-Oshibsia.mp3" },
+	{ title: "Я так мало в этой жизни значу", src: "https://file.garden/auTQsu6WBfKgTbW1/Ia-tak-malo-v-mire-snachu.mp3" },
+    { title: "Поздравляю сам себя", src: "https://file.garden/auTQsu6WBfKgTbW1/Posdravliaiu-sebia.mp3" },
 	{ title: "Давай подитожим", src: "https://file.garden/auTQsu6WBfKgTbW1/%D0%94%D0%B0%D0%B2%D0%B0%D0%B9%D1%82%D0%B5%20%D0%BF%D0%BE%D0%B4%D0%B8%D1%82%D0%BE%D0%B6%D0%B8%D0%BC.mp3" },
 	{ title: "А доживём ли?", src: "https://file.garden/auTQsu6WBfKgTbW1/%D0%90%20%D0%B4%D0%BE%D0%B6%D0%B8%D0%B2%D1%91%D0%BC%20%D0%BB%D0%B8.mp3" },
 	{ title: "Немного за Одессу", src: "https://file.garden/auTQsu6WBfKgTbW1/Odessu.mp3" },
