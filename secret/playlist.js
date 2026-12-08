@@ -1,5 +1,6 @@
 // Отдельный файл с плейлистом треков
 window.myPlaylist = [
+	{ title: "А уйти я успею", src: "https://file.garden/auTQsu6WBfKgTbW1/%D0%90%20%D1%83%D0%B9%D1%82%D0%B8%20%D1%8F%20%D1%83%D1%81%D0%BF%D0%B5%D1%8E.mp3" },
 	{ title: "Сиськи перед носом", src: "https://file.garden/auTQsu6WBfKgTbW1/Siski-pered-nosom.mp3" },
 	{ title: "Застольный тост", src: "https://file.garden/auTQsu6WBfKgTbW1/Zastolniy-tost.mp3" },
 	{ title: "Бабочка", src: "https://file.garden/auTQsu6WBfKgTbW1/Babochka.mp3" },
