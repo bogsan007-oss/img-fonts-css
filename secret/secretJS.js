@@ -139,14 +139,10 @@ function playTrackByIndex(index) {
     trackName.textContent = trackData.title;
 
     // Полный сброс буфера предыдущего трека
-    audioEl.pause();
-    audioEl.currentTime = 0;
-    audioEl.src = "";
-    audioEl.load();
-
     audioEl.src = trackData.src;
     audioEl.load();
-
+    audioEl.volume = 1;
+    
        initAudioContext();
     
     // Агрессивно будим звуковой движок
