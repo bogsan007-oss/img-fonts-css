@@ -70,9 +70,9 @@ function initAudioContext() {
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 64;
 
-        audioSrcNode = audioCtx.createMediaElementSource(audioEl);
-        audioSrcNode.connect(analyser);
-        analyser.connect(audioCtx.destination);
+        //audioSrcNode = audioCtx.createMediaElementSource(audioEl);
+        //audioSrcNode.connect(analyser);
+        //analyser.connect(audioCtx.destination);
     } catch (e) {
         console.log("Web Audio API ошибка:", e);
     }
