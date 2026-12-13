@@ -169,7 +169,7 @@ function playTrackByIndex(index) {
         });
     }, 100); // Задержка в 100 миллисекунд
 
-    // --- НАСТРОЙКА ЭКРАНА БЛОКИРОВКИ (MEDIA SESSION) ---
+     // --- НАСТРОЙКА ЭКРАНА БЛОКИРОВКИ (MEDIA SESSION) ---
     if ('mediaSession' in navigator) {
         navigator.mediaSession.metadata = new MediaMetadata({
             title: trackData.title,
@@ -204,6 +204,13 @@ function playTrackByIndex(index) {
         });
     }
 
+    // 👇 ВСТАВКА 1: ПРОСИМ СИСТЕМУ НЕ УСЫПЛЯТЬ ЭКРАН
+    if ('wakeLock' in navigator) {
+        navigator.wakeLock.request('screen').catch(err => {
+            console.log(`Wake Lock error: ${err.name}, ${err.message}`);
+        });
+    }
+
     audioEl.play().then(() => {
         isPlaying = true;
         if (playIcon) playIcon.style.opacity = 0;
@@ -215,6 +222,17 @@ function playTrackByIndex(index) {
         isTransitioning = false;
     });
 }
+
+// 👇 ВСТАВКА 2: СЛЕДИМ ЗА ЭКРАНОМ (эта штука должна быть ВНЕ функции, поэтому мы поставили её после закрывающей скобки)
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && isPlaying) {
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+            console.log("Экран погас, но мы принудительно разбудили AudioContext!");
+        }
+    }
+});
+
 // === ПРОГРЕСС И ПЕРЕМОТКА ===
 audioEl.addEventListener("timeupdate", () => {
     if (isRadioMode || !audioEl.duration) {
