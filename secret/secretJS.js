@@ -5,6 +5,7 @@ const playBtn   = document.getElementById("player-circle");
 const playIcon  = document.getElementById("play-icon");
 const pauseIcon = document.getElementById("pause-icon");
 const audioEl   = document.getElementById("player");
+audioEl.setAttribute("playsinline", "true");
 const trackName = document.getElementById("current-track-name");
 const leftBar   = document.querySelector('.left-bar');
 const rightBar  = document.querySelector('.right-bar');
