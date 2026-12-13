@@ -146,10 +146,31 @@ function playTrackByIndex(index) {
     audioEl.src = trackData.src;
     audioEl.load();
 
-    initAudioContext();
+       initAudioContext();
+    
+    // Агрессивно будим звуковой движок
     if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        audioCtx.resume().then(() => {
+            console.log("AudioContext разбужен");
+        }).catch(e => console.log("Ошибка пробуждения:", e));
     }
+
+    // Даем движку долю секунды проснуться и включаем песню
+    setTimeout(() => {
+        audioEl.play().then(() => {
+            isPlaying = true;
+            if (playIcon) playIcon.style.opacity = 0;
+            if (pauseIcon) pauseIcon.style.opacity = 1;
+            isTransitioning = false;
+            if ('mediaSession' in navigator) navigator.mediaSession.playbackState = "playing";
+        }).catch(err => {
+            console.log("Ошибка воспроизведения в фоне:", err);
+            isTransitioning = false;
+            // Если браузер заблокировал звук, мы хотя бы обновим интерфейс
+            if (playIcon) playIcon.style.opacity = 1;
+            if (pauseIcon) pauseIcon.style.opacity = 0;
+        });
+    }, 100); // Задержка в 100 миллисекунд
 
     // --- НАСТРОЙКА ЭКРАНА БЛОКИРОВКИ (MEDIA SESSION) ---
     if ('mediaSession' in navigator) {
