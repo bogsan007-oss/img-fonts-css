@@ -123,7 +123,7 @@ function animateVisualizer() {
 }
 animateVisualizer();
 
-// === БЕЗОПАСНАЯ ФУНКЦИЯ ПЕРЕКЛЮЧЕНИЯ ТРЕКОВ ===
+// === БЕЗОПАСНАЯ ФУНКЦИЯ ПЕРЕКЛЮЧЕНИЯ ТРЕКОВ + MEDIA SESSION ===
 function playTrackByIndex(index) {
     if (isTransitioning) return;
     isTransitioning = true;
@@ -137,7 +137,7 @@ function playTrackByIndex(index) {
 
     trackName.textContent = trackData.title;
 
-    // Полный сброс буфера предыдущего трека во избежание фантомных повторов
+    // Полный сброс буфера предыдущего трека
     audioEl.pause();
     audioEl.currentTime = 0;
     audioEl.src = "";
@@ -151,17 +151,52 @@ function playTrackByIndex(index) {
         audioCtx.resume();
     }
 
+    // --- НАСТРОЙКА ЭКРАНА БЛОКИРОВКИ (MEDIA SESSION) ---
+    if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+            title: trackData.title,
+            artist: 'Старый Бродяга',
+            album: 'Пристань старого Бродяги',
+            artwork: [
+                { src: 'https://raw.githubusercontent.com/bogsan007-oss/img-fonts-css/main/secret/img/pl.webp', sizes: '512x512', type: 'image/webp' }
+            ]
+        });
+
+        navigator.mediaSession.setActionHandler('play', () => {
+            audioEl.play();
+            isPlaying = true;
+            if (playIcon) playIcon.style.opacity = 0;
+            if (pauseIcon) pauseIcon.style.opacity = 1;
+        });
+        navigator.mediaSession.setActionHandler('pause', () => {
+            audioEl.pause();
+            isPlaying = false;
+            if (playIcon) playIcon.style.opacity = 1;
+            if (pauseIcon) pauseIcon.style.opacity = 0;
+        });
+        navigator.mediaSession.setActionHandler('nexttrack', () => {
+            let nextIndex = currentTrackIndex + 1;
+            if (nextIndex >= playlist.length) nextIndex = 0;
+            playTrackByIndex(nextIndex);
+        });
+        navigator.mediaSession.setActionHandler('previoustrack', () => {
+            let prevIndex = currentTrackIndex - 1;
+            if (prevIndex < 0) prevIndex = playlist.length - 1;
+            playTrackByIndex(prevIndex);
+        });
+    }
+
     audioEl.play().then(() => {
         isPlaying = true;
         if (playIcon) playIcon.style.opacity = 0;
         if (pauseIcon) pauseIcon.style.opacity = 1;
         isTransitioning = false;
+        if ('mediaSession' in navigator) navigator.mediaSession.playbackState = "playing";
     }).catch(err => {
         console.log("Ошибка воспроизведения:", err);
         isTransitioning = false;
     });
 }
-
 // === ПРОГРЕСС И ПЕРЕМОТКА ===
 audioEl.addEventListener("timeupdate", () => {
     if (isRadioMode || !audioEl.duration) {
@@ -185,30 +220,13 @@ let isTrackFinished = false;
 
 audioEl.addEventListener("ended", () => {
     if (isRadioMode) return;
-    if (isTrackFinished) return;
-    isTrackFinished = true;
-
-    currentTrackIndex++;
-    if (currentTrackIndex >= playlist.length) {
-        currentTrackIndex = 0;
+    
+    let nextIndex = currentTrackIndex + 1;
+    if (nextIndex >= playlist.length) {
+        nextIndex = 0; // Зацикливаем плейлист
     }
-
-    const nextTrackData = playlist[currentTrackIndex];
-    if (nextTrackData) {
-        trackName.textContent = nextTrackData.title;
-        audioEl.src = nextTrackData.src;
-        audioEl.load();
-
-        audioEl.play().then(() => {
-            isPlaying = true;
-            if (playIcon) playIcon.style.opacity = 0;
-            if (pauseIcon) pauseIcon.style.opacity = 1;
-            setTimeout(() => { isTrackFinished = false; }, 500);
-        }).catch(err => {
-            console.log("Ошибка автопереключения:", err);
-            isTrackFinished = false;
-        });
-    }
+    
+    playTrackByIndex(nextIndex);
 });
 
 // === КЛИК ПО ТРЕКУ В ПЛЕЙЛИСТЕ ===
@@ -649,36 +667,3 @@ function showRecipeCard(root) {
     `;
 }
 
-// бегущая шкала плеера
-let startTime = 0;
-let pauseOffset = 0;
-let progressTimer = null;
-
-// Функция запуска отслеживания прогресса
-function startProgress(duration) {
-    clearInterval(progressTimer);
-    startTime = audioCtx.currentTime - pauseOffset;
-    
-    progressTimer = setInterval(() => {
-        if (!isPlaying || isRadioMode) return;
-        
-        const elapsed = audioCtx.currentTime - startTime;
-        const progressPercent = (elapsed / duration) * 100;
-        
-        const progressBar = document.getElementById('progress-bar');
-        if (progressBar) {
-            progressBar.style.width = Math.min(progressPercent, 100) + '%';
-        }
-        
-        // Если дошли до конца, сбрасываем полосу
-        if (elapsed >= duration) {
-            clearInterval(progressTimer);
-        }
-    }, 100);
-}
-
-// Функция сброса полосы (при паузе или переключении)
-function stopProgress() {
-    clearInterval(progressTimer);
-    pauseOffset = audioCtx.currentTime - startTime;
-}
